@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>凉州词 · 王之涣</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0e1a;
+    --text: #e8dcc8;
+    --accent: #d4a04a;
+    --glow: rgba(212, 160, 74, 0.15);
+    --dim: rgba(232, 220, 200, 0.3);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Starfield background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1.5px 1.5px at 60% 20%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1.5px 1.5px at 70% 85%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 50% 50%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 30% 90%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1.5px 1.5px at 85% 40%, rgba(255,255,255,0.35), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── River glow at bottom ── */
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30vh;
+    background: linear-gradient(to top, rgba(212, 160, 74, 0.06), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Main layout: vertical scroll ── */
+  .scroll-container {
+    position: relative;
+    z-index: 1;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    padding: 4rem 2rem;
+  }
+
+  /* ── Title section ── */
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .title {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-shadow: 0 0 20px var(--glow);
+  }
+
+  .meta {
+    font-size: 0.85rem;
+    color: var(--dim);
+    letter-spacing: 0.2em;
+  }
+
+  /* ── Poem columns ── */
+  .poem {
+    display: flex;
+    flex-direction: row;
+    gap: 2.5rem;
+  }
+
+  .line {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: 0.5em;
+    line-height: 1;
+    font-weight: 400;
+    opacity: 0;
+    animation: reveal 1.2s ease forwards;
+    position: relative;
+  }
+
+  .line::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -1.2rem;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--glow), transparent);
+    opacity: 0;
+    animation: lineFade 1.5s ease forwards;
+  }
+
+  .line:last-child::after { display: none; }
+
+  .line:nth-child(1) { animation-delay: 0.3s; }
+  .line:nth-child(1)::after { animation-delay: 0.5s; }
+  .line:nth-child(2) { animation-delay: 0.8s; }
+  .line:nth-child(2)::after { animation-delay: 1.0s; }
+  .line:nth-child(3) { animation-delay: 1.3s; }
+  .line:nth-child(3)::after { animation-delay: 1.5s; }
+  .line:nth-child(4) { animation-delay: 1.8s; }
+
+  /* ── Seal stamp ── */
+  .seal {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #c0392b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #c0392b;
+    font-weight: 700;
+    opacity: 0;
+    animation: fadeIn 1s ease 2.6s forwards;
+    writing-mode: horizontal-tb;
+    margin-top: 1rem;
+  }
+
+  /* ── Annotations (horizontal) ── */
+  .note {
+    writing-mode: horizontal-tb;
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    line-height: 1.8;
+    max-width: 500px;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 2.8s forwards;
+  }
+
+  /* ── Animations ── */
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes lineFade {
+    from { opacity: 0; }
+    to { opacity: 0.5; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-height: 600px) {
+    .scroll-container { padding: 2rem 1rem; gap: 2rem; }
+    .poem { gap: 1.5rem; }
+  }
+
+  @media (max-width: 480px) {
+    .line { font-size: 1.6rem; letter-spacing: 0.4em; }
+    .poem { gap: 1.8rem; }
+    .note { font-size: 0.75rem; padding: 0 1rem; }
+  }
+
+  ::selection {
+    background: rgba(212, 160, 74, 0.3);
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-container">
+  <div class="header">
+    <h1 class="title">凉州词</h1>
+    <p class="meta">王之涣 · 唐</p>
+  </div>
+
+  <div class="poem">
+    <p class="line">黄河远上白云间</p>
+    <p class="line">一片孤城万仞山</p>
+    <p class="line">羌笛何须怨杨柳</p>
+    <p class="line">春风不度玉门关</p>
+  </div>
+
+  <div class="seal">涣</div>
+</div>
+
+<div class="note">
+  黄河之水天上来，孤城万仞之巅。羌笛不必怨杨柳——春风，从未越过玉门关。
+</div>
+
+</body>
+</html>
